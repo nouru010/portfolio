@@ -24,7 +24,7 @@ const base = Astro.url.pathname;
 ---
 
 <section aria-labelledby="projects-title" data-projects>
-  <Heading id="projects-title" class="text-3xl font-bold">{title}</Heading>
+  <Heading id="projects-title" class="text-2xl font-bold sm:text-3xl">{title}</Heading>
 
   {
     filter && (
@@ -39,10 +39,10 @@ const base = Astro.url.pathname;
     )
   }
 
-  <div class="mt-6 grid gap-5 sm:grid-cols-2">
+  <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
   </div>
-  <p class="mt-6 hidden text-base-content/70" data-empty role="status">{t('filter.empty')}</p>
+  <p class="mt-6 hidden text-muted-foreground" data-empty role="status">{t('filter.empty')}</p>
 </section>
 
 <script>

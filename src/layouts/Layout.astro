@@ -27,14 +27,22 @@ const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`)
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400..700&display=swap"
     />
     <title>{title} · {t('site.name')}</title>
+    <script is:inline>
+      // Apply the saved (or system) theme before paint, so there is no flash.
+      try {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      } catch {}
+    </script>
   </head>
   <body class="flex min-h-screen flex-col">
     <Header lang={lang} switchHref={switchHref} />
 
-    <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+    <main class="mx-auto w-full max-w-page flex-1 px-4 py-10 sm:py-14">
       <slot />
     </main>
 

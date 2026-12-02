@@ -1,4 +1,9 @@
 ---
+import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import Layout from '../../layouts/Layout.astro';
 import { langPaths, useTranslations, type Lang } from '../../i18n/ui';
 import { contact } from '../../data/cv';
@@ -7,6 +12,9 @@ export const getStaticPaths = langPaths;
 
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
+
+const field = 'h-11 text-base';
+const error = 'hidden text-sm text-destructive';
 
 const needs = [
   t('form.need.new'),
@@ -17,76 +25,99 @@ const needs = [
 ---
 
 <Layout lang={lang} title={t('contact.title')}>
-  <h1 class="text-3xl font-bold">{t('contact.title')}</h1>
-  <p class="mt-4 text-base-content/70">{t('contact.intro')}</p>
+  <div class="grid gap-10 lg:grid-cols-5">
+    <div class="lg:col-span-2">
+      <h1 class="text-3xl font-bold sm:text-4xl">{t('contact.title')}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-muted-foreground">{t('contact.intro')}</p>
 
-  <a href={`${contact.whatsappHref}?text=${encodeURIComponent(t('contact.whatsapp.greeting'))}`} target="_blank" rel="noopener" class="btn btn-primary mt-6 min-h-11">
-    {t('contact.whatsapp')}
-  </a>
+      <a
+        href={`${contact.whatsappHref}?text=${encodeURIComponent(t('contact.whatsapp.greeting'))}`}
+        target="_blank"
+        rel="noopener"
+        class={cn(buttonVariants({ size: 'lg' }), 'mt-7 h-11 px-5')}
+      >
+        {t('contact.whatsapp')}
+      </a>
 
-  <!-- Contact form (PRD F-03). Netlify Forms picks it up from the built HTML. -->
-  <section class="mt-10 rounded-box border border-base-300 p-5">
-    <h2 class="text-xl font-bold">{t('form.title')}</h2>
-
-    <form
-      id="contact-form"
-      name="contact"
-      method="POST"
-      data-netlify="true"
-      netlify-honeypot="company"
-      novalidate
-      class="mt-4 space-y-4"
-      data-msg-required={t('form.required')}
-      data-msg-reach={t('form.reach.invalid')}
-      data-msg-sending={t('form.sending')}
-    >
-      <input type="hidden" name="form-name" value="contact" />
-      <input type="hidden" name="lang" value={lang} />
-      <p class="hidden">
-        <label>Company <input name="company" tabindex="-1" autocomplete="off" /></label>
-      </p>
-
-      <fieldset class="fieldset">
-        <label class="fieldset-legend text-base" for="f-name">{t('form.name')}</label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required
-          class="input min-h-11 w-full" aria-describedby="e-name" />
-        <p id="e-name" class="text-error hidden text-sm" data-error></p>
-      </fieldset>
-
-      <fieldset class="fieldset">
-        <label class="fieldset-legend text-base" for="f-reach">{t('form.reach')}</label>
-        <input id="f-reach" name="reach" type="text" required
-          class="input min-h-11 w-full" aria-describedby="e-reach" />
-        <p id="e-reach" class="text-error hidden text-sm" data-error></p>
-      </fieldset>
-
-      <fieldset class="fieldset">
-        <label class="fieldset-legend text-base" for="f-need">{t('form.need')}</label>
-        <select id="f-need" name="need" required class="select min-h-11 w-full" aria-describedby="e-need">
-          <option value="" selected disabled>{t('form.need.pick')}</option>
-          {needs.map((need) => <option value={need}>{need}</option>)}
-        </select>
-        <p id="e-need" class="text-error hidden text-sm" data-error></p>
-      </fieldset>
-
-      <button type="submit" class="btn btn-primary min-h-11">{t('form.send')}</button>
-      <p class="text-error hidden" data-status="failed" role="alert">{t('form.failed')}</p>
-    </form>
-
-    <p class="alert alert-success mt-4 hidden" data-status="thanks" role="status" tabindex="-1">{t('form.thanks')}</p>
-  </section>
-
-  <h2 class="mt-10 text-xl font-bold">{t('contact.or')}</h2>
-  <dl class="mt-4 space-y-4">
-    <div>
-      <dt class="text-sm text-base-content/70">{t('contact.email')}</dt>
-      <dd><a href={`mailto:${contact.email}`} class="inline-flex min-h-11 items-center font-semibold hover:underline">{contact.email}</a></dd>
+      <h2 class="mt-12 text-xl font-bold">{t('contact.or')}</h2>
+      <dl class="mt-4 space-y-4">
+        <div>
+          <dt class="text-sm text-muted-foreground">{t('contact.email')}</dt>
+          <dd><a href={`mailto:${contact.email}`} class="inline-flex min-h-11 items-center font-semibold transition-colors hover:text-primary">{contact.email}</a></dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-foreground">{t('contact.phone')}</dt>
+          <dd><a href={contact.phoneHref} dir="ltr" class="inline-flex min-h-11 items-center font-semibold transition-colors hover:text-primary">{contact.phone}</a></dd>
+        </div>
+      </dl>
     </div>
-    <div>
-      <dt class="text-sm text-base-content/70">{t('contact.phone')}</dt>
-      <dd><a href={contact.phoneHref} dir="ltr" class="inline-flex min-h-11 items-center font-semibold hover:underline">{contact.phone}</a></dd>
-    </div>
-  </dl>
+
+    <!-- Contact form (PRD F-03). Netlify Forms picks it up from the built HTML. -->
+    <Card className="lg:col-span-3">
+      <CardHeader><h2 class="text-xl font-bold">{t('form.title')}</h2></CardHeader>
+      <CardContent>
+        <form
+          id="contact-form"
+          name="contact"
+          method="POST"
+          data-netlify="true"
+          netlify-honeypot="company"
+          novalidate
+          class="space-y-5"
+          data-msg-required={t('form.required')}
+          data-msg-reach={t('form.reach.invalid')}
+          data-msg-sending={t('form.sending')}
+        >
+          <input type="hidden" name="form-name" value="contact" />
+          <input type="hidden" name="lang" value={lang} />
+          <p class="hidden">
+            <label>Company <input name="company" tabindex="-1" autocomplete="off" /></label>
+          </p>
+
+          <div class="space-y-2">
+            <Label htmlFor="f-name" className="text-base">{t('form.name')}</Label>
+            <Input id="f-name" name="name" type="text" autoComplete="name" required className={field} aria-describedby="e-name" />
+            <p id="e-name" class={error} data-error></p>
+          </div>
+
+          <div class="space-y-2">
+            <Label htmlFor="f-reach" className="text-base">{t('form.reach')}</Label>
+            <Input id="f-reach" name="reach" type="text" required className={field} aria-describedby="e-reach" />
+            <p id="e-reach" class={error} data-error></p>
+          </div>
+
+          <div class="space-y-2">
+            <Label htmlFor="f-need" className="text-base">{t('form.need')}</Label>
+            <select
+              id="f-need"
+              name="need"
+              required
+              aria-describedby="e-need"
+              class="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"
+            >
+              <option value="" selected disabled>{t('form.need.pick')}</option>
+              {needs.map((need) => <option value={need}>{need}</option>)}
+            </select>
+            <p id="e-need" class={error} data-error></p>
+          </div>
+
+          <button type="submit" class={cn(buttonVariants({ size: 'lg' }), 'h-11 w-full px-5 sm:w-auto')}>
+            {t('form.send')}
+          </button>
+          <p class="hidden text-destructive" data-status="failed" role="alert">{t('form.failed')}</p>
+        </form>
+
+        <p
+          class="hidden rounded-lg border border-success/40 bg-success/10 p-4 font-semibold text-success"
+          data-status="thanks"
+          role="status"
+          tabindex="-1"
+        >
+          {t('form.thanks')}
+        </p>
+      </CardContent>
+    </Card>
+  </div>
 </Layout>
 
 <script>
@@ -110,7 +141,6 @@ const needs = [
       const box = document.getElementById(field.getAttribute('aria-describedby')!)!;
       box.textContent = error;
       box.classList.toggle('hidden', !error);
-      field.classList.toggle(field.tagName === 'SELECT' ? 'select-error' : 'input-error', !!error);
       field.setAttribute('aria-invalid', String(!!error));
       return !error;
     }

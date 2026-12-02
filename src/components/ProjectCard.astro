@@ -1,4 +1,5 @@
 ---
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import type { Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/ui';
 import { tags, type Project } from '../data/projects';
@@ -13,30 +14,28 @@ const { project, lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<article
-  class="card border border-base-300 bg-base-100"
+<!-- The title link stretches over the whole card, so a tap anywhere opens the project page. -->
+<Card
   data-project
   data-tags={project.tags.join(' ')}
+  className="relative gap-4 transition-colors focus-within:ring-2 focus-within:ring-ring hover:ring-primary/50"
 >
-  <div class="card-body gap-3">
-    <h3 class="card-title text-xl">{project.title[lang]}</h3>
-    <p class="text-base-content/70">{project.summary[lang]}</p>
-    <ul class="list-disc space-y-1 ps-5 text-sm">
-      {project.points[lang].map((point) => <li>{point}</li>)}
-    </ul>
-    <ul class="mt-1 flex flex-wrap gap-2" aria-label={t('project.tools')}>
+  <CardHeader>
+    <h3 class="text-lg leading-snug font-semibold">
+      <a
+        href={`/${lang}/project/${project.slug}/`}
+        class="outline-none after:absolute after:inset-0 after:content-['']"
+      >
+        {project.title[lang]}
+      </a>
+    </h3>
+    <CardDescription className="text-base">{project.summary[lang]}</CardDescription>
+  </CardHeader>
+  <CardContent className="mt-auto">
+    <ul class="flex flex-wrap gap-2" aria-label={t('project.tools')}>
       {project.tags.map((tag) => (
         <li><Tag label={tags[tag][lang]} /></li>
       ))}
     </ul>
-    {
-      project.url && (
-        <div class="card-actions mt-2">
-          <a href={project.url} target="_blank" rel="noopener" class="btn btn-outline btn-sm min-h-11">
-            {t('project.visit')}
-          </a>
-        </div>
-      )
-    }
-  </div>
-</article>
+  </CardContent>
+</Card>

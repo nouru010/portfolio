@@ -1,5 +1,8 @@
 ---
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from "@/lib/utils";
 import { useTranslations, type Lang } from '../i18n/ui';
+import { cv } from '../data/cv';
 
 interface Props {
   lang: Lang;
@@ -11,6 +14,7 @@ const { lang, switchHref } = Astro.props;
 const t = useTranslations(lang);
 const other: Lang = lang === 'ar' ? 'en' : 'ar';
 const here = Astro.url.pathname;
+const initials = lang === 'ar' ? 'ن' : 'N';
 
 const nav = [
   { href: `/${lang}/`, label: t('nav.home') },
@@ -18,30 +22,55 @@ const nav = [
   { href: `/${lang}/about/`, label: t('nav.about') },
   { href: `/${lang}/contact/`, label: t('nav.contact') },
 ];
+
+const navLink = cn(
+  buttonVariants({ variant: 'ghost' }),
+  'h-11 px-3 text-sm text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground',
+);
+const iconButton = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11');
 ---
 
-<header class="border-b border-base-300">
-  <nav class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-    {
-      nav.map((item) => (
-        <a
-          href={item.href}
-          aria-current={here === item.href ? 'page' : undefined}
-          class="inline-flex min-h-11 items-center hover:underline aria-[current=page]:font-bold"
-        >
-          {item.label}
-        </a>
-      ))
-    }
-    <a
-      href={switchHref}
-      lang={other}
-      data-lang={other}
-      class="lang-switch btn btn-outline ms-auto min-h-11 min-w-11"
-    >
-      {t('switch.label')}
+<header class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
+  <div class="mx-auto flex max-w-page flex-wrap items-center gap-2 px-4 py-2">
+    <a href={`/${lang}/`} class="me-2 flex min-h-11 items-center gap-2 font-heading font-semibold">
+      <span
+        aria-hidden="true"
+        class="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+      >
+        {initials}
+      </span>
+      <span class="hidden sm:inline">{cv[lang].name}</span>
     </a>
-  </nav>
+
+    <div class="ms-auto flex items-center gap-2 sm:order-last">
+      <button type="button" class={iconButton} data-theme-toggle aria-label={t('theme.toggle')}>
+        <svg aria-hidden="true" class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+        </svg>
+        <svg aria-hidden="true" class="hidden size-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+      <a href={switchHref} lang={other} data-lang={other} class:list={['lang-switch font-semibold', iconButton]}>
+        {t('switch.label')}
+      </a>
+    </div>
+
+    <nav class="-mx-2 w-full sm:mx-0 sm:w-auto" aria-label={t('site.name')}>
+      <ul class="flex flex-wrap gap-1">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={here === item.href || (item.href !== `/${lang}/` && here.startsWith(item.href)) ? 'page' : undefined} class={navLink}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
 </header>
 
 <script>
@@ -52,5 +81,13 @@ const nav = [
         localStorage.setItem('lang', a.dataset.lang ?? 'ar');
       } catch {}
     });
+  });
+
+  // Light / dark toggle, saved for the next visit.
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {}
   });
 </script>

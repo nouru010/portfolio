@@ -1,0 +1,82 @@
+---
+// One page per project, built at build time from src/data/projects.ts.
+// Add a project to that file and its page appears in both languages.
+import type { GetStaticPaths } from 'astro';
+import { buttonVariants } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
+import Tag from '../../../components/Tag.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { languages, useTranslations, type Lang } from '../../../i18n/ui';
+import { projects, tags, type Project } from '../../../data/projects';
+
+export const getStaticPaths = (() =>
+  (Object.keys(languages) as Lang[]).flatMap((lang) =>
+    projects.map((project) => ({ params: { lang, slug: project.slug }, props: { project } })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const lang = Astro.params.lang as Lang;
+const { project } = Astro.props;
+const t = useTranslations(lang);
+const arrow = lang === 'ar' ? '→' : '←';
+const external = (href: string) => /^https?:\/\//.test(href);
+const links = [
+  project.url && { href: project.url, label: t('project.visit'), primary: true },
+  project.source && { href: project.source, label: t('project.source'), primary: false },
+].filter((link) => !!link);
+---
+
+<Layout lang={lang} title={project.title[lang]}>
+  <article class="max-w-2xl">
+    <a
+      href={`/${lang}/project/`}
+      class="-ms-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+    >
+      <span aria-hidden="true">{arrow}</span>
+      {t('project.back')}
+    </a>
+
+    <h1 class="mt-4 text-3xl font-bold sm:text-4xl">{project.title[lang]}</h1>
+    <ul class="mt-4 flex flex-wrap gap-2" aria-label={t('project.tools')}>
+      {project.tags.map((tag) => (
+        <li><Tag label={tags[tag][lang]} /></li>
+      ))}
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold">{t('project.what')}</h2>
+    <p class="mt-3 text-lg leading-relaxed text-muted-foreground">{project.summary[lang]}</p>
+
+    <h2 class="mt-10 text-xl font-bold">{t('project.built')}</h2>
+    <ul class="mt-3 list-disc space-y-2 ps-5 text-lg leading-relaxed marker:text-primary">
+      {project.points[lang].map((point) => <li>{point}</li>)}
+    </ul>
+
+    {
+      links.length > 0 && (
+        <>
+          <Separator className="my-10" />
+          <h2 class="text-xl font-bold">{t('project.links')}</h2>
+          <div class="mt-4 flex flex-wrap gap-3">
+            {links.map((link) => (
+              <a
+                href={link.href}
+                {...(external(link.href) ? { target: '_blank', rel: 'noopener' } : {})}
+                dir="auto"
+                class={cn(
+                  buttonVariants({ variant: link.primary ? 'default' : 'outline', size: 'lg' }),
+                  'h-11 max-w-full px-5',
+                )}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </>
+      )
+    }
+  </article>
+</Layout>

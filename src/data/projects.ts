@@ -19,7 +19,7 @@ export type TagId = keyof typeof tags;
 type Localized = Record<Lang, string>;
 
 export interface Project {
-  /** Used in the URL later (/en/projects/<slug>/). Lowercase, words joined by dashes. */
+  /** The project page URL: /en/project/<slug>/. Lowercase, words joined by dashes. */
   slug: string;
   title: Localized;
   summary: Localized;
@@ -28,6 +28,8 @@ export interface Project {
   tags: readonly TagId[];
   /** Live site or code, if public. */
   url?: string;
+  /** Where the code lives, e.g. a GitHub folder. */
+  source?: string;
 }
 
 export const projects = [
@@ -49,6 +51,7 @@ export const projects = [
       ],
     },
     tags: ['html', 'css', 'react', 'tailwind'],
+    source: 'https://github.com/nouru010/tamakkan/tree/day-05-cycle-1-nouru010/day-05/cycle-1/nouru010',
   },
   {
     slug: 'portfolio',
@@ -68,6 +71,8 @@ export const projects = [
       ],
     },
     tags: ['astro', 'tailwind', 'bilingual'],
+    url: '/',
+    source: 'https://github.com/nouru010/tamakkan/tree/day-05-cycle-2-nouru010/day-05/cycle-2/nouru010',
   },
   {
     slug: 'html-web-project',

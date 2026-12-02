@@ -1,5 +1,8 @@
 ---
-// One tag. A plain label on cards; a link when used as a filter.
+// One tag. A shadcn Badge on cards; a pill link when used as a filter.
+import { badgeVariants } from '@/components/ui/badge';
+import { cn } from "@/lib/utils";
+
 interface Props {
   label: string;
   href?: string;
@@ -18,11 +21,14 @@ const { label, href, active = false, filter } = Astro.props;
       href={href}
       data-filter={filter}
       aria-current={active ? 'true' : undefined}
-      class="badge badge-lg badge-outline min-h-11 px-4 hover:badge-primary aria-[current=true]:badge-primary aria-[current=true]:badge-soft"
+      class={cn(
+        badgeVariants({ variant: 'outline' }),
+        'h-11 px-4 text-sm aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground',
+      )}
     >
       {label}
     </a>
   ) : (
-    <span class="badge badge-soft badge-primary">{label}</span>
+    <span class={badgeVariants({ variant: 'secondary' })}>{label}</span>
   )
 }
