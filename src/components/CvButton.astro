@@ -1,0 +1,23 @@
+---
+// Download link for the CV PDF in public/cv/. Replace that file to update the CV.
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Extra classes, e.g. a button variant. */
+  class?: string;
+}
+
+const { lang, class: className = 'btn btn-outline' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<a
+  href="/cv/Nordin-Alsalik-CV.pdf"
+  download
+  type="application/pdf"
+  hreflang="en"
+  class:list={[className, 'min-h-11']}
+>
+  {t('cv.download')}
+</a>
