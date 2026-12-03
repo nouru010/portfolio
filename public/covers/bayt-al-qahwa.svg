@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#2b1a12"/>
+  <circle cx="1130" cy="360" r="300" fill="#b4532a"/>
+  <g fill="#4a2c1d">
+    <g transform="translate(220 180) rotate(-30)"><ellipse rx="34" ry="22"/><path d="M-30 0Q0 8 30 0" stroke="#2b1a12" stroke-width="5" fill="none"/></g>
+    <g transform="translate(330 300) rotate(20)"><ellipse rx="34" ry="22"/><path d="M-30 0Q0 8 30 0" stroke="#2b1a12" stroke-width="5" fill="none"/></g>
+    <g transform="translate(170 420) rotate(65)"><ellipse rx="34" ry="22"/><path d="M-30 0Q0 8 30 0" stroke="#2b1a12" stroke-width="5" fill="none"/></g>
+    <g transform="translate(1420 760) rotate(-15)"><ellipse rx="34" ry="22"/><path d="M-30 0Q0 8 30 0" stroke="#2b1a12" stroke-width="5" fill="none"/></g>
+    <g transform="translate(1490 650) rotate(40)"><ellipse rx="34" ry="22"/><path d="M-30 0Q0 8 30 0" stroke="#2b1a12" stroke-width="5" fill="none"/></g>
+  </g>
+  <rect y="790" width="1600" height="110" fill="#3b2418"/>
+  <g fill="#f3e6d3">
+    <ellipse cx="800" cy="790" rx="170" ry="24"/>
+    <path d="M640 785C625 660 690 575 760 552H840C910 575 975 660 960 785Z"/>
+    <path d="M762 552C772 512 770 480 748 446H852C830 480 828 512 838 552Z"/>
+    <path d="M732 450C732 392 868 392 868 450Z"/>
+    <path d="M800 330 816 400H784Z"/>
+    <circle cx="800" cy="324" r="13"/>
+    <path d="M662 660C560 620 520 500 460 410L442 420C492 520 535 660 650 712Z"/>
+  </g>
+  <path d="M955 610C1060 570 1065 470 862 458" fill="none" stroke="#f3e6d3" stroke-width="24" stroke-linecap="round"/>
+  <g>
+    <path d="M1080 735H1180L1166 790H1094Z" fill="#f3e6d3"/>
+    <ellipse cx="1130" cy="737" rx="48" ry="9" fill="#6b3a1f"/>
+    <path d="M1230 735H1330L1316 790H1244Z" fill="#f3e6d3"/>
+    <ellipse cx="1280" cy="737" rx="48" ry="9" fill="#6b3a1f"/>
+  </g>
+  <g fill="none" stroke="#f3e6d3" stroke-width="9" stroke-linecap="round" opacity=".55">
+    <path d="M1112 700C1092 670 1132 650 1112 618S1132 566 1112 540"/>
+    <path d="M1150 700C1130 670 1170 650 1150 618"/>
+    <path d="M1280 700C1260 670 1300 650 1280 618S1300 566 1280 540"/>
+  </g>
+</svg>

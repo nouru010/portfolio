@@ -39,7 +39,7 @@ const iconButton = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'siz
       >
         {initials}
       </span>
-      <span class="hidden sm:inline">{cv[lang].name}</span>
+      <span class="sr-only sm:not-sr-only">{cv[lang].name}</span>
     </a>
 
     <div class="ms-auto flex items-center gap-2 sm:order-last">
@@ -74,20 +74,24 @@ const iconButton = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'siz
 </header>
 
 <script>
-  // Remember the language a visitor picks (PRD F-01).
-  document.querySelectorAll<HTMLAnchorElement>('.lang-switch').forEach((a) => {
-    a.addEventListener('click', () => {
+  // Pages are swapped without a full reload (ClientRouter), so this runs on every page load:
+  // each new page brings a new header with new buttons.
+  document.addEventListener('astro:page-load', () => {
+    // Remember the language a visitor picks (PRD F-01).
+    document.querySelectorAll<HTMLAnchorElement>('.lang-switch').forEach((a) => {
+      a.addEventListener('click', () => {
+        try {
+          localStorage.setItem('lang', a.dataset.lang ?? 'ar');
+        } catch {}
+      });
+    });
+
+    // Light / dark toggle, saved for the next visit.
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
       try {
-        localStorage.setItem('lang', a.dataset.lang ?? 'ar');
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
       } catch {}
     });
-  });
-
-  // Light / dark toggle, saved for the next visit.
-  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-    const dark = document.documentElement.classList.toggle('dark');
-    try {
-      localStorage.setItem('theme', dark ? 'dark' : 'light');
-    } catch {}
   });
 </script>

@@ -16,11 +16,12 @@ const cta = 'h-11 px-5';
 ---
 
 <Layout lang={lang} title={c.name}>
-  <section class="pt-4 pb-4 sm:pt-10">
-    <h1 class="text-4xl leading-tight font-bold sm:text-5xl">{c.name}</h1>
-    <p class="mt-3 text-xl font-medium text-primary">{c.role} · {c.location}</p>
-    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">{c.profile}</p>
-    <div class="mt-8 flex flex-wrap gap-3">
+  <!-- data-hero*: the entrance timeline in src/scripts/motion.ts (heroIntro) -->
+  <section class="pt-4 pb-4 sm:pt-10" data-hero>
+    <h1 class="text-4xl leading-tight font-bold sm:text-5xl" data-hero-title>{c.name}</h1>
+    <p class="mt-3 text-xl font-medium text-primary" data-hero-part>{c.role} · {c.location}</p>
+    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground" data-hero-part>{c.profile}</p>
+    <div class="mt-8 flex flex-wrap gap-3" data-hero-ctas>
       <a href={`/${lang}/project/`} class={cn(buttonVariants({ size: 'lg' }), cta)}>
         {t('home.cta.project')}
       </a>

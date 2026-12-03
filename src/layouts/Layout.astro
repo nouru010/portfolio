@@ -1,5 +1,7 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import Curtain from '../components/Curtain.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { dir, useTranslations, type Lang } from '../i18n/ui';
@@ -17,7 +19,8 @@ const other: Lang = lang === 'ar' ? 'en' : 'ar';
 const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`);
 ---
 
-<html lang={lang} dir={dir[lang]}>
+<!-- transition:animate="none": Astro's own page fade is off; src/scripts/motion.ts animates instead. -->
+<html lang={lang} dir={dir[lang]} transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,19 +30,28 @@ const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`)
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap"
     />
     <title>{title} · {t('site.name')}</title>
     <script is:inline>
-      // Apply the saved (or system) theme before paint, so there is no flash.
-      try {
-        const saved = localStorage.getItem('theme');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', dark);
-      } catch {}
+      // Apply the saved (or system) theme before paint, so there is no flash,
+      // and again after every page swap (the new page's <html> arrives without the class).
+      {
+        const applyTheme = () => {
+          try {
+            const saved = localStorage.getItem('theme');
+            const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.toggle('dark', dark);
+          } catch {}
+        };
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
+      }
     </script>
+    <ClientRouter />
   </head>
   <body class="flex min-h-screen flex-col">
+    <Curtain />
     <Header lang={lang} switchHref={switchHref} />
 
     <main class="mx-auto w-full max-w-page flex-1 px-4 py-10 sm:py-14">
@@ -47,5 +59,9 @@ const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`)
     </main>
 
     <Footer lang={lang} />
+
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

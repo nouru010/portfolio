@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/
 import type { Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/ui';
 import { tags, type Project } from '../data/projects';
+import ProjectCover from './ProjectCover.astro';
 import Tag from './Tag.astro';
 
 interface Props {
@@ -18,8 +19,9 @@ const t = useTranslations(lang);
 <Card
   data-project
   data-tags={project.tags.join(' ')}
-  className="relative gap-4 transition-colors focus-within:ring-2 focus-within:ring-ring hover:ring-primary/50"
+  className="relative gap-4 pt-0 transition-colors focus-within:ring-2 focus-within:ring-ring hover:ring-primary/50"
 >
+  <ProjectCover slug={project.slug} />
   <CardHeader>
     <h3 class="text-lg leading-snug font-semibold">
       <a

@@ -1,0 +1,75 @@
+---
+// Cycle 2, exercise 1: React Bits "ScrollFloat", rebuilt with no React.
+// Use it like a heading: <ScrollFloat>What I built</ScrollFloat>
+interface Props {
+  as?: 'h2' | 'h3' | 'p';
+  class?: string;
+}
+
+const { as: Tag = 'h2', class: className } = Astro.props;
+---
+
+<Tag data-scroll-float class:list={['overflow-hidden py-1', className]}><slot /></Tag>
+
+<script>
+  // How it works, in four steps:
+  // 1. SplitText cuts the heading into letters (into words in Arabic, because cutting
+  //    Arabic into letters breaks how they join). aria: 'auto' puts the whole sentence in
+  //    aria-label and hides the pieces, so a screen reader still reads one heading.
+  // 2. Every piece starts pushed down (yPercent 120), stretched tall and thin
+  //    (scaleY 2.3, scaleX 0.7) and invisible. The heading has overflow: hidden,
+  //    so a pushed-down piece is hidden below its own line.
+  // 3. The pieces return to normal one after another (stagger 0.03) with a springy
+  //    ease (back.inOut(2)), the same numbers React Bits uses.
+  // 4. scrub: true ties the animation to the scrollbar instead of a clock. Scrolling down
+  //    moves it forward and scrolling up moves it backward, so it plays both ways.
+  // gsap.matchMedia only builds this when the visitor has not asked for less motion.
+  // With reduced motion nothing is split or moved: the heading just stands still.
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { SplitText } from 'gsap/SplitText';
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  let mm: gsap.MatchMedia | undefined;
+
+  // The site moves between pages without a full reload (Astro's ClientRouter), so this
+  // runs on every page load, and cleans up before the page is swapped out.
+  document.addEventListener('astro:page-load', () => {
+    const headings = document.querySelectorAll<HTMLElement>('[data-scroll-float]');
+    if (!headings.length) return;
+
+    mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      for (const el of headings) {
+        const arabic = document.documentElement.lang === 'ar';
+        const split = SplitText.create(el, { type: arabic ? 'words' : 'words,chars', aria: 'auto' });
+
+        gsap.fromTo(
+          arabic ? split.words : split.chars,
+          { opacity: 0, yPercent: 120, scaleY: 2.3, scaleX: 0.7, transformOrigin: '50% 0%' },
+          {
+            opacity: 1,
+            yPercent: 0,
+            scaleY: 1,
+            scaleX: 1,
+            ease: 'back.inOut(2)',
+            stagger: 0.03,
+            scrollTrigger: {
+              trigger: el,
+              start: 'center bottom+=50%', // starts while the heading is still below the screen
+              end: 'bottom bottom-=40%', // done when it is 40% of a screen up from the bottom
+              scrub: true,
+            },
+          },
+        );
+      }
+    });
+  });
+
+  // Revert puts the heading back to plain text and removes its ScrollTrigger.
+  document.addEventListener('astro:before-swap', () => {
+    mm?.revert();
+    mm = undefined;
+  });
+</script>

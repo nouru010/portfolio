@@ -48,38 +48,49 @@ const base = Astro.url.pathname;
 <script>
   // Tag filter. The selected tag lives in the URL (?tag=…), so reload, back/forward
   // and shared links all show the same list.
-  const section = document.querySelector<HTMLElement>('[data-projects]');
-  const links = section ? [...section.querySelectorAll<HTMLAnchorElement>('a[data-filter]')] : [];
+  // Runs on every page load (ClientRouter swaps pages without a reload); `stop` removes the
+  // window listener of the previous page so they do not pile up.
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-  if (section && links.length) {
-    const cards = [...section.querySelectorAll<HTMLElement>('[data-project]')];
-    const empty = section.querySelector<HTMLElement>('[data-empty]')!;
-    const known = new Set(links.map((a) => a.dataset.filter));
+  let stop: AbortController | undefined;
 
-    const apply = () => {
-      const param = new URLSearchParams(location.search).get('tag') ?? '';
-      const tag = known.has(param) ? param : '';
-      let shown = 0;
-      for (const card of cards) {
-        const match = !tag || (card.dataset.tags ?? '').split(' ').includes(tag);
-        card.hidden = !match;
-        if (match) shown++;
-      }
+  document.addEventListener('astro:page-load', () => {
+    stop?.abort();
+    stop = new AbortController();
+    const section = document.querySelector<HTMLElement>('[data-projects]');
+    const links = section ? [...section.querySelectorAll<HTMLAnchorElement>('a[data-filter]')] : [];
+
+    if (section && links.length) {
+      const cards = [...section.querySelectorAll<HTMLElement>('[data-project]')];
+      const empty = section.querySelector<HTMLElement>('[data-empty]')!;
+      const known = new Set(links.map((a) => a.dataset.filter));
+
+      const apply = () => {
+        const param = new URLSearchParams(location.search).get('tag') ?? '';
+        const tag = known.has(param) ? param : '';
+        let shown = 0;
+        for (const card of cards) {
+          const match = !tag || (card.dataset.tags ?? '').split(' ').includes(tag);
+          card.hidden = !match;
+          if (match) shown++;
+        }
+        for (const a of links) {
+          if (a.dataset.filter === tag) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        }
+        empty.classList.toggle('hidden', shown > 0);
+        ScrollTrigger.refresh(); // cards moved: scroll effects measure them again
+      };
+
       for (const a of links) {
-        if (a.dataset.filter === tag) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
+        a.addEventListener('click', (event) => {
+          event.preventDefault();
+          history.pushState(null, '', a.href);
+          apply();
+        });
       }
-      empty.classList.toggle('hidden', shown > 0);
-    };
-
-    for (const a of links) {
-      a.addEventListener('click', (event) => {
-        event.preventDefault();
-        history.pushState(null, '', a.href);
-        apply();
-      });
+      window.addEventListener('popstate', apply, { signal: stop.signal });
+      apply();
     }
-    window.addEventListener('popstate', apply);
-    apply();
-  }
+  });
 </script>

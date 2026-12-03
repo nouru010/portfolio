@@ -121,65 +121,68 @@ const needs = [
 </Layout>
 
 <script>
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  // Runs on every page load: pages are swapped without a full reload (ClientRouter).
+  document.addEventListener('astro:page-load', () => {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
 
-  if (form) {
-    const msg = form.dataset;
-    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const failed = form.querySelector<HTMLElement>('[data-status="failed"]')!;
-    const thanks = form.parentElement!.querySelector<HTMLElement>('[data-status="thanks"]')!;
+    if (form) {
+      const msg = form.dataset;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const failed = form.querySelector<HTMLElement>('[data-status="failed"]')!;
+      const thanks = form.parentElement!.querySelector<HTMLElement>('[data-status="thanks"]')!;
 
-    const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-    const isPhone = (v: string) => /^\+?[\d\s()-]{7,}$/.test(v);
+      const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      const isPhone = (v: string) => /^\+?[\d\s()-]{7,}$/.test(v);
 
-    function check(field: HTMLInputElement | HTMLSelectElement): boolean {
-      const value = field.value.trim();
-      let error = '';
-      if (!value) error = msg.msgRequired!;
-      else if (field.name === 'reach' && !isEmail(value) && !isPhone(value)) error = msg.msgReach!;
+      function check(field: HTMLInputElement | HTMLSelectElement): boolean {
+        const value = field.value.trim();
+        let error = '';
+        if (!value) error = msg.msgRequired!;
+        else if (field.name === 'reach' && !isEmail(value) && !isPhone(value)) error = msg.msgReach!;
 
-      const box = document.getElementById(field.getAttribute('aria-describedby')!)!;
-      box.textContent = error;
-      box.classList.toggle('hidden', !error);
-      field.setAttribute('aria-invalid', String(!!error));
-      return !error;
+        const box = document.getElementById(field.getAttribute('aria-describedby')!)!;
+        box.textContent = error;
+        box.classList.toggle('hidden', !error);
+        field.setAttribute('aria-invalid', String(!!error));
+        return !error;
+      }
+
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
+      fields.forEach((f) => f.addEventListener('change', () => check(f)));
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        failed.classList.add('hidden');
+
+        // AC-4: every empty required field shows its error and nothing is sent.
+        const results = fields.map(check);
+        if (results.includes(false)) {
+          fields[results.indexOf(false)].focus();
+          return;
+        }
+
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = msg.msgSending!;
+        try {
+          const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+          const res = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString(),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          // AC-5: "Thank you" in the page's language.
+          form.classList.add('hidden');
+          thanks.classList.remove('hidden');
+          thanks.focus();
+        } catch {
+          failed.classList.remove('hidden');
+        } finally {
+          button.disabled = false;
+          button.textContent = label;
+        }
+      });
     }
-
-    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
-    fields.forEach((f) => f.addEventListener('change', () => check(f)));
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      failed.classList.add('hidden');
-
-      // AC-4: every empty required field shows its error and nothing is sent.
-      const results = fields.map(check);
-      if (results.includes(false)) {
-        fields[results.indexOf(false)].focus();
-        return;
-      }
-
-      const label = button.textContent;
-      button.disabled = true;
-      button.textContent = msg.msgSending!;
-      try {
-        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
-        const res = await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString(),
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        // AC-5: "Thank you" in the page's language.
-        form.classList.add('hidden');
-        thanks.classList.remove('hidden');
-        thanks.focus();
-      } catch {
-        failed.classList.remove('hidden');
-      } finally {
-        button.disabled = false;
-        button.textContent = label;
-      }
-    });
-  }
+  });
 </script>

@@ -18,8 +18,8 @@
 }
 
 @theme inline {
-    --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --font-heading: 'Readex Pro', var(--font-sans);
+    --font-sans: 'Tajawal', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -112,4 +112,11 @@
     ::selection {
         @apply bg-primary text-primary-foreground;
     }
+}
+
+/* The hero name's word masks (SplitText, src/scripts/motion.ts) clip at the word's box.
+   A little room above and below keeps Arabic dots and tails from being cut off. */
+.hero-word-mask {
+    padding-block: 0.12em;
+    margin-block: -0.12em;
 }

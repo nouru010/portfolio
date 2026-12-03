@@ -1,0 +1,29 @@
+---
+// A project's picture, from public/covers/<slug>.svg.
+// The same slug sits on the card and on the project page header, so the motion script
+// can fly the picture from one to the other (src/scripts/motion.ts, "morph").
+interface Props {
+  slug: string;
+  /** The big picture at the top of the project page. */
+  head?: boolean;
+}
+
+const { slug, head = false } = Astro.props;
+---
+
+<div
+  data-cover={slug}
+  data-cover-head={head ? '' : undefined}
+  class:list={['relative aspect-video overflow-hidden bg-muted', head && 'rounded-2xl']}
+>
+  <img
+    data-cover-img
+    src={`/covers/${slug}.svg`}
+    alt=""
+    width="1600"
+    height="900"
+    loading={head ? 'eager' : 'lazy'}
+    decoding="async"
+    class="size-full object-cover"
+  />
+</div>

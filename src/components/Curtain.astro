@@ -1,0 +1,14 @@
+---
+// The clay panel that wipes across the screen between pages (src/scripts/motion.ts).
+// transition:persist keeps this same element alive while the page under it is swapped,
+// so it can cover the old page, stay put during the swap, and uncover the new one.
+---
+
+<div
+  data-curtain
+  transition:persist
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-50 hidden items-center justify-center bg-primary text-primary-foreground"
+>
+  <span data-curtain-mark class="text-5xl font-bold"></span>
+</div>
