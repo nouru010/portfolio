@@ -1,7 +1,7 @@
 ---
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from "@/lib/utils";
-import { useTranslations, type Lang } from '../i18n/ui';
+import { languages, useTranslations, type Lang } from '../i18n/ui';
 import { cv } from '../data/cv';
 
 interface Props {
@@ -42,22 +42,9 @@ const iconButton = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'siz
       <span class="sr-only sm:not-sr-only">{cv[lang].name}</span>
     </a>
 
-    <div class="ms-auto flex items-center gap-2 sm:order-last">
-      <button type="button" class={iconButton} data-theme-toggle aria-label={t('theme.toggle')}>
-        <svg aria-hidden="true" class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
-        </svg>
-        <svg aria-hidden="true" class="hidden size-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-      </button>
-      <a href={switchHref} lang={other} data-lang={other} class:list={['lang-switch font-semibold', iconButton]}>
-        {t('switch.label')}
-      </a>
-    </div>
-
-    <nav class="-mx-2 w-full sm:mx-0 sm:w-auto" aria-label={t('site.name')}>
+    <!-- Source order = Tab order = what you see: logo, nav, then the buttons. On a phone the
+         buttons wrap under the nav; on wider screens they sit at the far end. -->
+    <nav aria-label={t('site.name')}>
       <ul class="flex flex-wrap gap-1">
         {
           nav.map((item) => (
@@ -70,6 +57,30 @@ const iconButton = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'siz
         }
       </ul>
     </nav>
+
+    <div class="ms-auto flex items-center gap-2">
+      <button type="button" class={iconButton} data-theme-toggle aria-label={t('theme.toggle')}>
+        <svg aria-hidden="true" class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+        </svg>
+        <svg aria-hidden="true" class="hidden size-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+      <!-- The visible text is short (EN / ع). A screen reader also hears the whole language,
+           "EN (English)", and the name still starts with what is on screen (WCAG 2.5.3),
+           so voice control users can say what they see. -->
+      <a
+        href={switchHref}
+        lang={other}
+        hreflang={other}
+        data-lang={other}
+        class:list={['lang-switch font-semibold', iconButton]}
+      >
+        {t('switch.label')}<span class="sr-only"> ({languages[other]})</span>
+      </a>
+    </div>
   </div>
 </header>
 
