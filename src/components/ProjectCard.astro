@@ -9,28 +9,30 @@ import Tag from './Tag.astro';
 interface Props {
   project: Project;
   lang: Lang;
+  /** One level below the list heading: h2 under the projects page h1, h3 under the home page h2. */
+  headingLevel?: 2 | 3;
 }
 
-const { project, lang } = Astro.props;
+const { project, lang, headingLevel = 3 } = Astro.props;
+const Title = headingLevel === 2 ? 'h2' : 'h3';
 const t = useTranslations(lang);
 ---
 
 <!-- The title link stretches over the whole card, so a tap anywhere opens the project page. -->
 <Card
   data-project
-  data-tags={project.tags.join(' ')}
   className="relative gap-4 pt-0 transition-colors focus-within:ring-2 focus-within:ring-ring hover:ring-primary/50"
 >
   <ProjectCover slug={project.slug} />
   <CardHeader>
-    <h3 class="text-lg leading-snug font-semibold">
+    <Title class="text-lg leading-snug font-semibold">
       <a
         href={`/${lang}/project/${project.slug}/`}
         class="outline-none after:absolute after:inset-0 after:content-['']"
       >
         {project.title[lang]}
       </a>
-    </h3>
+    </Title>
     <CardDescription className="text-base">{project.summary[lang]}</CardDescription>
   </CardHeader>
   <CardContent className="mt-auto">

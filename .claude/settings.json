@@ -3,7 +3,7 @@
     "Stop": [{
       "hooks": [{
         "type": "command",
-        "command": "npx playwright test 1>&2 || exit 2"
+        "command": "npm exec --no -- playwright test 1>&2 || exit 2"
       }]
     }]
   }

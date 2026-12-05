@@ -1,5 +1,6 @@
 ---
 import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import CvButton from '../../components/CvButton.astro';
 import ProjectsSection from '../../components/ProjectsSection.astro';
@@ -13,9 +14,18 @@ const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const c = cv[lang];
 const cta = 'h-11 px-5';
+
+const services = (['new', 'redesign', 'landing'] as const).map((key) => ({
+  title: t(`home.services.${key}.title`),
+  text: t(`home.services.${key}.text`),
+}));
+const steps = (['talk', 'build', 'launch'] as const).map((key) => ({
+  title: t(`home.steps.${key}.title`),
+  text: t(`home.steps.${key}.text`),
+}));
 ---
 
-<Layout lang={lang} title={c.name}>
+<Layout lang={lang} title={c.name} description={t('meta.home')}>
   <!-- data-hero*: the entrance timeline in src/scripts/motion.ts (heroIntro) -->
   <section class="pt-4 pb-4 sm:pt-10" data-hero>
     <h1 class="text-4xl leading-tight font-bold sm:text-5xl" data-hero-title>{c.name}</h1>
@@ -32,7 +42,46 @@ const cta = 'h-11 px-5';
     </div>
   </section>
 
-  <div class="mt-14">
+  <section class="mt-16" aria-labelledby="services-title">
+    <h2 id="services-title" class="text-2xl font-bold sm:text-3xl">{t('home.services.title')}</h2>
+    <p class="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t('home.services.intro')}</p>
+    <ul class="mt-8 grid gap-5 sm:grid-cols-3">
+      {
+        services.map((service) => (
+          <li>
+            <Card className="h-full">
+              <CardHeader><h3 class="text-lg font-bold">{service.title}</h3></CardHeader>
+              <CardContent className="text-base leading-relaxed text-muted-foreground">{service.text}</CardContent>
+            </Card>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="text-2xl font-bold sm:text-3xl">{t('home.steps.title')}</h2>
+    <ol class="mt-8 grid gap-6 sm:grid-cols-3">
+      {
+        steps.map((step, i) => (
+          <li class="flex gap-4">
+            <span
+              aria-hidden="true"
+              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground"
+            >
+              {(i + 1).toLocaleString(lang)}
+            </span>
+            <div>
+              <h3 class="text-lg font-bold">{step.title}</h3>
+              <p class="mt-1 text-base leading-relaxed text-muted-foreground">{step.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <div class="mt-16">
     <ProjectsSection lang={lang} title={t('project.title')} />
   </div>
 </Layout>

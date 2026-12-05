@@ -12,12 +12,13 @@
     "astro": "astro",
     "check": "biome lint && npm run check:tokens",
     "check:tokens": "node scripts/check-tokens.mjs",
-    "generate-types": "wrangler types",
+    "generate-types": "wrangler types --include-runtime=false",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/react": "^7.1.9",
+    "@calcom/embed-react": "^1.5.3",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -6,24 +6,22 @@ import { cn } from "@/lib/utils";
 interface Props {
   label: string;
   href?: string;
-  /** Filter only: this tag is the one selected. */
+  /** Filter only: this tag's page is the one open. */
   active?: boolean;
-  /** Filter only: the tag id the script reads ("" means all). */
-  filter?: string;
 }
 
-const { label, href, active = false, filter } = Astro.props;
+const { label, href, active = false } = Astro.props;
 ---
 
 {
   href ? (
     <a
       href={href}
-      data-filter={filter}
-      aria-current={active ? 'true' : undefined}
+      data-filter-link
+      aria-current={active ? 'page' : undefined}
       class={cn(
         badgeVariants({ variant: 'outline' }),
-        'h-11 px-4 text-sm aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground',
+        'h-11 px-4 text-sm aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground',
       )}
     >
       {label}

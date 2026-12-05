@@ -11,6 +11,8 @@ const PAGES = [
   "/en/about/",
   "/ar/contact/",
   "/en/contact/",
+  "/ar/booking/",
+  "/en/booking/",
   "/ar/project/",
   "/en/project/",
   "/ar/project/bayt-al-qahwa/",
