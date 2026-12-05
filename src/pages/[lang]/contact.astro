@@ -24,9 +24,14 @@ const needs = [
   t('form.need.landing'),
   t('form.need.other'),
 ];
+
+const faq = (['send', 'kinds', 'social', 'lang', 'phone', 'tech', 'fast'] as const).map((key) => ({
+  q: t(`contact.faq.${key}.q`),
+  a: t(`contact.faq.${key}.a`),
+}));
 ---
 
-<Layout lang={lang} title={t('contact.title')}>
+<Layout lang={lang} title={t('contact.title')} description={t('meta.contact')}>
   <div class="grid gap-10 lg:grid-cols-5">
     <div class="lg:col-span-2">
       <h1 class="text-3xl font-bold sm:text-4xl">{t('contact.title')}</h1>
@@ -39,6 +44,9 @@ const needs = [
         class={cn(buttonVariants({ size: 'lg' }), 'mt-7 h-11 px-5')}
       >
         {t('contact.whatsapp')}
+      </a>
+      <a href={`/${lang}/booking/`} class={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-7 ms-2 h-11 px-5')}>
+        {t('nav.booking')}
       </a>
 
       <h2 class="mt-12 text-xl font-bold">{t('contact.or')}</h2>
@@ -54,7 +62,7 @@ const needs = [
       </dl>
     </div>
 
-    <!-- Contact form (PRD F-03). Netlify Forms picks it up from the built HTML. -->
+    <!-- Contact form (PRD F-03). Posts to /api/contact, which emails it through Resend. -->
     <Card className="lg:col-span-3">
       <CardHeader><h2 class="text-xl font-bold">{t('form.title')}</h2></CardHeader>
       <CardContent>
@@ -62,15 +70,12 @@ const needs = [
           id="contact-form"
           name="contact"
           method="POST"
-          data-netlify="true"
-          netlify-honeypot="company"
           novalidate
           class="space-y-5"
           data-msg-required={t('form.required')}
           data-msg-reach={t('form.reach.invalid')}
           data-msg-sending={t('form.sending')}
         >
-          <input type="hidden" name="form-name" value="contact" />
           <input type="hidden" name="lang" value={lang} />
           <p class="hidden">
             <label>Company <input name="company" tabindex="-1" autocomplete="off" /></label>
@@ -120,6 +125,20 @@ const needs = [
       </CardContent>
     </Card>
   </div>
+
+  <section class="mt-16 max-w-3xl" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="text-2xl font-bold sm:text-3xl">{t('contact.faq.title')}</h2>
+    <dl class="mt-6 space-y-6">
+      {
+        faq.map((item) => (
+          <div>
+            <dt class="text-lg font-bold">{item.q}</dt>
+            <dd class="mt-1 text-lg leading-relaxed text-muted-foreground">{item.a}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
 </Layout>
 
 <script>
@@ -168,7 +187,7 @@ const needs = [
         button.textContent = msg.msgSending!;
         try {
           const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
-          const res = await fetch('/', {
+          const res = await fetch('/api/contact', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: body.toString(),

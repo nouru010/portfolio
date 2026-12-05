@@ -7,6 +7,15 @@ import { handle } from '@astrojs/cloudflare/handler';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const HSTS = 'max-age=31536000';
 
+// Safe on every page: no framing by other sites, no MIME sniffing, and only the
+// origin (not the full path) in the Referer sent to other sites.
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none'",
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
 type HandleArgs = Parameters<typeof handle>;
 
 export default {
@@ -20,11 +29,13 @@ export default {
     }
 
     const response = await handle(request, env, context);
-    if (isLocal) return response;
 
     // Responses from the assets binding have read-only headers: copy first.
     const secured = new Response(response.body, response);
-    secured.headers.set('Strict-Transport-Security', HSTS);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+      if (!secured.headers.has(name)) secured.headers.set(name, value);
+    }
+    if (!isLocal) secured.headers.set('Strict-Transport-Security', HSTS);
     return secured;
   },
 };

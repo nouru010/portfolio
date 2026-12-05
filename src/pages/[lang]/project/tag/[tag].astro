@@ -1,0 +1,32 @@
+---
+// One page per tag (/en/project/tag/astro/), so the filter needs no ?tag= in the URL.
+// These are filtered copies of /project/, so they stay out of search results (noindex)
+// and out of the sitemap; search engines still follow their links to each project.
+import type { GetStaticPaths } from 'astro';
+import ContactCta from '../../../../components/ContactCta.astro';
+import ProjectsSection from '../../../../components/ProjectsSection.astro';
+import Layout from '../../../../layouts/Layout.astro';
+import { tagInfo, tags, usedTags, type TagId } from '../../../../data/projects';
+import { useTranslations, type Lang } from '../../../../i18n/ui';
+import { langs } from '../../../../lib/seo';
+
+export const getStaticPaths = (() =>
+  langs.flatMap((lang) => usedTags.map((tag) => ({ params: { lang, tag } })))) satisfies GetStaticPaths;
+
+const lang = Astro.params.lang as Lang;
+const tag = Astro.params.tag as TagId;
+const t = useTranslations(lang);
+const title = `${t('project.title')}: ${tags[tag][lang]}`;
+---
+
+<Layout lang={lang} title={title} description={t('meta.project')} noindex>
+  <ProjectsSection
+    lang={lang}
+    title={title}
+    intro={`${tagInfo[tag][lang]} ${t('project.intro')}`}
+    tag={tag}
+    headingLevel={1}
+    filter
+  />
+  <ContactCta lang={lang} class="mt-16 max-w-2xl" />
+</Layout>

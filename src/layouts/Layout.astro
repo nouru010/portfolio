@@ -4,19 +4,70 @@ import '../styles/global.css';
 import Curtain from '../components/Curtain.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { dir, useTranslations, type Lang } from '../i18n/ui';
+import { cv } from '../data/cv';
+import { defaultLang, dir, useTranslations, type Lang } from '../i18n/ui';
+import { absolute, jsonLd, langs, personId } from '../lib/seo';
 
 interface Props {
   lang: Lang;
   title: string;
+  /** One or two sentences for search results and share previews (about 150 characters). */
+  description: string;
+  /** Share picture (1200 x 630 PNG in public/), defaults to /og/default.png. */
+  image?: string;
+  /** 'article' for a project page, 'website' for the rest. */
+  type?: 'website' | 'article';
+  /** Extra JSON-LD for this page, e.g. the project on a project page. */
+  schema?: Record<string, unknown>;
+  /** Keep this page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
-const { lang, title } = Astro.props;
+const { lang, title, description, image = '/og/default.png', type = 'website', schema, noindex = false } = Astro.props;
 const t = useTranslations(lang);
 const other: Lang = lang === 'ar' ? 'en' : 'ar';
+const site = Astro.site ?? Astro.url;
 
 // Same page in the other language: /ar/about -> /en/about
-const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`);
+// (A page outside /ar and /en, like the 404, switches to the other language's home.)
+const langPrefix = /^\/(ar|en)(?=\/|$)/;
+const switchHref = langPrefix.test(Astro.url.pathname)
+  ? Astro.url.pathname.replace(langPrefix, `/${other}`)
+  : `/${other}/`;
+// The page path without its language, to build every language's address.
+const rest = Astro.url.pathname.replace(langPrefix, '') || '/';
+const urlFor = (l: Lang) => absolute(`/${l}${rest}`, site);
+const canonical = urlFor(lang);
+const fullTitle = `${title} · ${t('site.name')}`;
+const imageUrl = absolute(image, site);
+const locale: Record<Lang, string> = { ar: 'ar_LY', en: 'en_US' };
+
+const structured = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': absolute('/#website', site),
+      url: absolute(`/${lang}/`, site),
+      name: t('site.name'),
+      inLanguage: lang,
+      author: { '@id': personId(site) },
+    },
+    {
+      '@type': 'Person',
+      '@id': personId(site),
+      name: cv[lang].name,
+      jobTitle: cv[lang].role,
+      url: absolute(`/${lang}/`, site),
+      image: imageUrl,
+      address: { '@type': 'PostalAddress', addressLocality: cv[lang].location.split(/[،,]/)[0].trim(), addressCountry: 'LY' },
+      affiliation: { '@type': 'CollegeOrUniversity', name: cv[lang].university },
+      knowsAbout: cv[lang].skills,
+      sameAs: ['https://github.com/nouru010'],
+    },
+    ...(schema ? [schema] : []),
+  ],
+};
 ---
 
 <!-- transition:animate="none": Astro's own page fade is off; src/scripts/motion.ts animates instead. -->
@@ -25,14 +76,48 @@ const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang={other} href={switchHref} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap"
     />
-    <title>{title} · {t('site.name')}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={cv[lang].name} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfd" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#13161c" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {
+      // Every language version, this page's own included (search engines want the self link),
+      // on every page that has an /ar or /en twin. The 404 has none.
+      langPrefix.test(Astro.url.pathname) && (
+        <>
+          {langs.map((l) => <link rel="alternate" hreflang={l} href={urlFor(l)} />)}
+          <link rel="alternate" hreflang="x-default" href={urlFor(defaultLang)} />
+        </>
+      )
+    }
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- Share previews (WhatsApp, Facebook, LinkedIn, X ...) -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={t('site.name')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content={locale[lang]} />
+    <meta property="og:locale:alternate" content={locale[other]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+
+    <script type="application/ld+json" is:inline set:html={jsonLd(structured)} />
     <script is:inline>
       // Apply the saved (or system) theme before paint, so there is no flash,
       // and again after every page swap (the new page's <html> arrives without the class).
@@ -51,6 +136,14 @@ const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`)
     <ClientRouter />
   </head>
   <body class="flex min-h-screen flex-col">
+    <!-- Reading progress: fills as the page scrolls (src/scripts/motion.ts, readingProgress). -->
+    <div
+      data-progress
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 origin-left bg-primary rtl:origin-right"
+      style="transform: scaleX(0)"
+    >
+    </div>
     <Curtain />
     <Header lang={lang} switchHref={switchHref} />
 

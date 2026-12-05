@@ -1,0 +1,50 @@
+---
+// Booking (/ar/booking/, /en/booking/): the Cal.com calendar embedded in the page.
+// The customer picks the service, day and time, and fills in their details, inside Cal.com.
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import CalEmbed from '../../components/CalEmbed';
+import Layout from '../../layouts/Layout.astro';
+import { langPaths, useTranslations, type Lang } from '../../i18n/ui';
+import { contact } from '../../data/cv';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+
+// Your Cal.com booking link: https://cal.com/nouru-alsalik-275xdj/30min
+const calLink = 'nouru-alsalik-275xdj/30min';
+const calUrl = `https://cal.com/${calLink}`;
+const whatsapp = `${contact.whatsappHref}?text=${encodeURIComponent(t('contact.whatsapp.greeting'))}`;
+const link = 'inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-primary';
+---
+
+<Layout lang={lang} title={t('booking.title')} description={t('meta.booking')}>
+  <h1 class="text-3xl font-bold sm:text-4xl">{t('booking.title')}</h1>
+  <p class="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">{t('booking.intro')}</p>
+
+  <div class="mt-8 overflow-hidden rounded-xl border">
+    <!-- client:only: the calendar needs the browser. Until it loads (or without JavaScript)
+         the fallback offers the same booking page on cal.com. -->
+    <CalEmbed client:only="react" calLink={calLink} title={t('booking.frame')}>
+      <div slot="fallback" class="flex min-h-[640px] flex-col items-center justify-center gap-4 p-6 text-center">
+        <p class="text-muted-foreground">{t('booking.loading')}</p>
+        <a href={calUrl} target="_blank" rel="noopener" class={cn(buttonVariants({ size: 'lg' }), 'h-11 px-5')}>
+          {t('booking.open')}
+        </a>
+      </div>
+    </CalEmbed>
+  </div>
+
+  <ul class="mt-6 space-y-1 text-muted-foreground">
+    <li>
+      {t('booking.trouble')}{' '}
+      <a href={calUrl} target="_blank" rel="noopener" class={link}>{t('booking.open')}</a>
+    </li>
+    <li>
+      {t('booking.or')}{' '}
+      <a href={whatsapp} target="_blank" rel="noopener" class={link}>{t('contact.whatsapp')}</a>
+    </li>
+  </ul>
+</Layout>

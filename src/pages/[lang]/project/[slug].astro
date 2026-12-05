@@ -2,6 +2,7 @@
 // One page per project, built at build time from src/data/projects.ts.
 // Add a project to that file and its page appears in both languages.
 import type { GetStaticPaths } from 'astro';
+import ContactCta from '../../../components/ContactCta.astro';
 import { buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
@@ -10,7 +11,8 @@ import ScrollFloat from '../../../components/ScrollFloat.astro';
 import Tag from '../../../components/Tag.astro';
 import Layout from '../../../layouts/Layout.astro';
 import { languages, useTranslations, type Lang } from '../../../i18n/ui';
-import { projects, tags, type Project } from '../../../data/projects';
+import { projects, tagInfo, tags, type Project } from '../../../data/projects';
+import { absolute, personId } from '../../../lib/seo';
 
 export const getStaticPaths = (() =>
   (Object.keys(languages) as Lang[]).flatMap((lang) =>
@@ -30,9 +32,31 @@ const links = [
   project.url && { href: project.url, label: t('project.visit'), primary: true },
   project.source && { href: project.source, label: t('project.source'), primary: false },
 ].filter((link) => !!link);
+
+// Search engines: this page describes one piece of work by the site owner.
+const site = Astro.site ?? Astro.url;
+const image = `/og/${project.slug}.png`;
+const schema = {
+  '@type': 'CreativeWork',
+  name: project.title[lang],
+  description: project.summary[lang],
+  url: absolute(`/${lang}/project/${project.slug}/`, site),
+  image: absolute(image, site),
+  inLanguage: lang,
+  keywords: project.tags.map((tag) => tags[tag].en).join(', '),
+  author: { '@id': personId(site) },
+  ...(project.url ? { sameAs: project.url } : {}),
+};
 ---
 
-<Layout lang={lang} title={project.title[lang]}>
+<Layout
+  lang={lang}
+  title={project.title[lang]}
+  description={project.summary[lang]}
+  image={image}
+  type="article"
+  schema={schema}
+>
   <article class="max-w-2xl">
     <a
       href={`/${lang}/project/`}
@@ -55,11 +79,59 @@ const links = [
 
     <ScrollFloat class="mt-12 text-2xl font-bold sm:text-3xl">{t('project.what')}</ScrollFloat>
     <p class="mt-3 text-lg leading-relaxed text-muted-foreground">{project.summary[lang]}</p>
+    <p class="mt-4 text-lg leading-relaxed">{project.goal[lang]}</p>
+
+    <ScrollFloat class="mt-12 text-2xl font-bold sm:text-3xl">{t('project.features')}</ScrollFloat>
+    <ul class="mt-4 list-disc space-y-3 ps-5 text-lg leading-relaxed marker:text-primary">
+      {project.features[lang].map((feature) => <li>{feature}</li>)}
+    </ul>
 
     <ScrollFloat class="mt-12 text-2xl font-bold sm:text-3xl">{t('project.built')}</ScrollFloat>
-    <ul class="mt-3 list-disc space-y-2 ps-5 text-lg leading-relaxed marker:text-primary">
-      {project.points[lang].map((point) => <li>{point}</li>)}
+    <!-- The story: pinned while you scroll, the points arrive one by one (motion.ts, projectStory). -->
+    <section data-story class="mt-6 grid gap-6 sm:grid-cols-2 sm:items-center">
+      <div class="relative overflow-hidden rounded-2xl bg-muted" aria-hidden="true">
+        <img
+          data-story-img
+          src={`/covers/${project.slug}.svg`}
+          alt=""
+          width="1600"
+          height="900"
+          loading="lazy"
+          decoding="async"
+          class="aspect-video w-full object-cover"
+        />
+        <span
+          data-story-count
+          hidden
+          class="absolute start-3 bottom-3 rounded-full bg-background px-3 py-1 text-sm font-semibold"
+        >
+        </span>
+      </div>
+      <ul class="list-disc space-y-3 ps-5 text-lg leading-relaxed marker:text-primary">
+        {project.points[lang].map((point) => <li data-story-point>{point}</li>)}
+      </ul>
+    </section>
+
+    <ScrollFloat class="mt-12 text-2xl font-bold sm:text-3xl">{t('project.learned')}</ScrollFloat>
+    <ul class="mt-4 list-disc space-y-3 ps-5 text-lg leading-relaxed marker:text-primary">
+      {project.learned[lang].map((lesson) => <li>{lesson}</li>)}
     </ul>
+
+    <ScrollFloat class="mt-12 text-2xl font-bold sm:text-3xl">{t('project.toolsUsed')}</ScrollFloat>
+    <dl class="mt-4 space-y-4 text-lg leading-relaxed">
+      {
+        project.tags.map((tag) => (
+          <div>
+            <dt class="font-bold">
+              <a href={`/${lang}/project/tag/${tag}/`} class="inline-flex min-h-11 items-center transition-colors hover:text-primary">
+                {tags[tag][lang]}
+              </a>
+            </dt>
+            <dd class="text-muted-foreground">{tagInfo[tag][lang]}</dd>
+          </div>
+        ))
+      }
+    </dl>
 
     {
       links.length > 0 && (
@@ -84,5 +156,6 @@ const links = [
         </>
       )
     }
+    <ContactCta lang={lang} class="mt-16" />
   </article>
 </Layout>

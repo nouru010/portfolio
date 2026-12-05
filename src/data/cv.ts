@@ -13,6 +13,7 @@ export const cv = {
     name: 'نورالدين السالك الأزرق',
     role: 'طالب تقنية معلومات',
     location: 'زليتن، ليبيا',
+    university: 'الجامعة الأسمرية الإسلامية',
     profile:
       'طالب تقنية معلومات في الجامعة الأسمرية الإسلامية، لدي خبرة عملية في بناء صفحات الويب باستخدام HTML وأساس في برمجة Java وقواعد البيانات. أحب التعلّم والعمل ضمن فريق، وأسعى لاكتساب خبرة عملية في تطوير البرمجيات وتقنية المعلومات.',
     education: {
@@ -31,6 +32,7 @@ export const cv = {
     name: 'Nordin Alsalik Alazraq',
     role: 'Information Technology Student',
     location: 'Zliten, Libya',
+    university: 'Al-Asmariya Islamic University',
     profile:
       'Motivated Information Technology student at Al-Asmariya Islamic University with hands-on experience building web pages with HTML and a foundation in Java programming and databases. Eager to learn, work in a team, and gain practical experience in software development and IT.',
     education: {

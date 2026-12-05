@@ -42,13 +42,14 @@ const curtain = () => document.querySelector('[data-curtain]') as HTMLElement;
 
 document.addEventListener('astro:before-preparation', (event) => {
   const ev = event as TransitionBeforePreparationEvent;
-  // Same page with a different ?tag= (the project filter, back/forward): no transition.
+  // Same page (only the #hash changed): no transition.
   if (ev.from.pathname === ev.to.pathname) return;
 
   const load = ev.loader;
 
-  // Reduced motion: the page transition is a plain fade.
-  if (reduceMotion.matches) {
+  // Reduced motion, or a click on a project filter tag (/project/ -> /project/tag/astro/):
+  // a plain quick fade. A full curtain on every filter click would feel heavy.
+  if (reduceMotion.matches || ev.sourceElement?.closest('[data-filter-link]')) {
     entry = { kind: 'fade' };
     ev.loader = async () => {
       await Promise.all([load(), gsap.to(main(), { opacity: 0, duration: 0.2 })]);
@@ -205,10 +206,18 @@ document.addEventListener('astro:page-load', () => {
       intro = false; // once per visit, even if the motion setting changes later
       heroIntro(title, reduce, delay);
     }
-    if (reduce) return; // reduced motion: nothing is tied to the scrollbar, the page stays still
+    // The progress bar only reports where you are, so it stays even with reduced motion
+    // (without the smoothing, so it never lags behind the scrollbar).
+    readingProgress(reduce);
+    if (reduce) return; // reduced motion: nothing else is tied to the scrollbar, the page stays still
     heroDrift();
     coverParallax();
     cardReveal();
+    const undoStory = projectStory();
+    // A pin adds scroll space, so everything below it must measure again, top to bottom.
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+    return undoStory;
   });
 });
 
@@ -272,6 +281,59 @@ function coverParallax() {
       },
     );
   }
+}
+
+/** A clay line across the top that fills from 0 to 100% as you scroll the page. */
+function readingProgress(reduce: boolean) {
+  const bar = document.querySelector('[data-progress]');
+  if (!bar) return;
+  gsap.fromTo(
+    bar,
+    { scaleX: 0 },
+    {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: { start: 0, end: 'max', scrub: reduce ? true : 0.3 },
+    },
+  );
+}
+
+/**
+ * Project page: the "What I built" picture and points stay pinned on screen while you
+ * scroll, and the points arrive one by one, with a counter (1 / 2, 2 / 2) and the picture
+ * slowly zooming. Scrolling up takes them away again in reverse.
+ */
+function projectStory() {
+  const story = document.querySelector<HTMLElement>('[data-story]');
+  if (!story) return;
+  const points = story.querySelectorAll('[data-story-point]');
+  const count = story.querySelector<HTMLElement>('[data-story-count]');
+  const total = points.length;
+  const show = (n: number) => {
+    if (count) count.textContent = `${n} / ${total}`;
+  };
+  if (count) count.hidden = false;
+  show(1);
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: story,
+      start: 'center center', // pin when the story sits in the middle of the screen
+      end: `+=${total * 60}%`, // and keep it there for 60% of a screen per point
+      pin: true,
+      scrub: 0.5,
+      anticipatePin: 1,
+      onUpdate: (self) => show(Math.min(total, Math.floor(self.progress * total) + 1)),
+    },
+  });
+  tl.fromTo(story.querySelector('[data-story-img]'), { scale: 1 }, { scale: 1.15, ease: 'none', duration: total }, 0);
+  points.forEach((point, i) => {
+    tl.from(point, { y: 40, opacity: 0, duration: 0.8, ease: 'power2.out' }, i);
+  });
+
+  return () => {
+    if (count) count.hidden = true; // reduced motion switched on: back to the plain list
+  };
 }
 
 function cardReveal() {
