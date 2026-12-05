@@ -13,7 +13,9 @@ export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 
-const field = 'h-11 text-base';
+// Field borders: border-input is too faint to show where a field is (1.5:1); WCAG 1.4.11 needs 3:1.
+const fieldBorder = 'border-muted-foreground/75';
+const field = `h-11 text-base ${fieldBorder}`;
 const error = 'hidden text-sm text-destructive';
 
 const needs = [
@@ -93,7 +95,7 @@ const needs = [
               name="need"
               required
               aria-describedby="e-need"
-              class="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"
+              class:list={[fieldBorder, "h-11 w-full rounded-lg border bg-transparent px-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"]}
             >
               <option value="" selected disabled>{t('form.need.pick')}</option>
               {needs.map((need) => <option value={need}>{need}</option>)}

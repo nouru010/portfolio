@@ -15,18 +15,18 @@
 | 1.2.3 Audio Description or Media Alternative (Prerecorded) | you | n/a | `media` is empty on every page. |
 | 1.2.4 Captions (Live) | you | n/a | No live streams; `media` is empty. |
 | 1.2.5 Audio Description (Prerecorded) | you | n/a | `media` is empty on every page. |
-| 1.3.1 Info and Relationships | judge | needs you (draft: pass) | axe is clean. Headings nest h1 > h2 > h3 (home: 1 h1, 3 h2, 9 h3). Tool tags are a `<ul>` with `aria-label`. Each form field has a `<label for>`. Check that the "How I work" 1-2-3 steps look like a list; if so, make them an `<ol>` (candidate). |
+| 1.3.1 Info and Relationships | judge | needs you (draft: pass) | axe is clean. Headings nest h1 > h2 > h3. The "How I work" steps are already an `<ol>` (the earlier candidate was wrong). Tool tags are a `<ul>` with `aria-label`. Each form field has a `<label for>`. |
 | 1.3.2 Meaningful Sequence | judge | needs you (draft: pass) | DOM order matches the phone screenshots on AR (RTL) and EN. `ar-phone.png`, `en-project-phone-dark.png`. |
-| 1.3.3 Sensory Characteristics | judge | needs you (draft: pass, one candidate) | `/en/contact/` FAQ: "Tap the button **above** and a message opens". The WhatsApp name comes before it, so it is probably fine. Safer wording: "Tap the WhatsApp button". Check the AR text says the same. |
+| 1.3.3 Sensory Characteristics | judge | needs you (draft: pass, fixed 2026-12-05) | Was: `/contact/` FAQ "Tap the button **above**". Now "Tap the WhatsApp button on this page" / "اضغط زر واتساب في هذه الصفحة" (`src/i18n/ui.ts`). No other position, shape or colour instructions found. |
 | 1.3.4 Orientation | agent | pass | `orientation.sideways` false and `rotateMessage` false on all 11 pages (e.g. `shots/ar-landscape.png`). |
 | 1.3.5 Identify Input Purpose | agent | pass | Name: `autocomplete="name"`. "Phone or email" takes either, so no single autocomplete token fits; that is allowed. Honeypot `company` is hidden, `autocomplete="off"`. |
 | 1.4.1 Use of Color | judge | needs you (draft: pass) | axe link-in-text check is clean. Form errors are text plus `aria-invalid`. Candidate: the current nav item is marked by a tinted background (and `aria-current="page"`). Check that it reads as selected without colour. |
 | 1.4.2 Audio Control | agent | pass | `media` is empty on every page; no autoplay audio. |
 | 1.4.3 Contrast (Minimum) | agent | pass | axe `color-contrast`: 0 violations at rest in phone-light, phone-dark and desktop-light on all 11 pages. The only needs-review items are aria-hidden arrows and split-letter `div`s. Note: `tests/a11y.spec.ts` fails on `/ar/` and `/en/` because it runs axe before the intro animation ends (header at `opacity: 0.7`, ratios like 1.04:1). That is a test timing problem, not this criterion. |
 | 1.4.4 Resize Text | agent | pass | `zoom.sideways` false on all pages, no offenders (e.g. `shots/en-contact-zoom200.png`). |
-| 1.4.5 Images of Text | judge | needs you (draft: pass) | Only the 3 SVG covers. `bayt-al-qahwa.svg` is a coffee-pot illustration with no text. Check `portfolio.svg` and `html-web-project.svg` for words. |
+| 1.4.5 Images of Text | judge | needs you (draft: pass) | Covers checked in the SVG source: `bayt-al-qahwa.svg` has no text. `html-web-project.svg` has decorative tag names (html, head, body…), and `portfolio.svg` has a mock "ع / EN" switch. Both are decoration and carry no information the page needs. |
 | 1.4.10 Reflow | agent | pass | At 320 px: `reflow.sideways` false, `scrollWidth` 320 on all 11 pages (e.g. `shots/ar-contact-320.png`). |
-| 1.4.11 Non-text Contrast | judge | needs you (draft: pass for focus) | Candidates: the project-card focus ring `oklch(0.52 0.14 40)` (rust) on a light background, visible in `verify-card-focused.png`. Still to measure: input and select borders (`border-input`), the dark-mode toggle icon, and tag pill borders against the page in light and dark. |
+| 1.4.11 Non-text Contrast | judge | needs you (draft: pass, fixed 2026-12-05) | Was a fail: form field borders measured 1.48:1 (light) and about 1.7:1 (dark), and the fields have no fill, so the border is their only edge. Now `border-muted-foreground/75` on the contact fields only: 3.76:1 light, 4.78:1 dark, measured from screen pixels (`shots/fix-form-light.png`, `fix-form-dark.png`). Card focus ring: rust 2 px ring, visible. The toggle icon is foreground colour. Tag pills and icon-button outlines are not needed to identify the control (text or icon does). |
 | 1.4.12 Text Spacing | agent | pass | `spacing.clipped` empty on all pages; `shots/en-contact-spacing.png` shows no clipped text. |
 | 1.4.13 Content on Hover or Focus | agent | pass | `hover` empty on every page: no tooltips or `title` popups. |
 | 2.1.1 Keyboard | agent | pass | `keyboard.unreachable` empty on all 11 pages. |
@@ -58,15 +58,15 @@
 | 3.2.6 Consistent Help | agent | pass | `help`: the contact link is in the header on all 11 pages, same position. |
 | 3.3.1 Error Identification | judge | needs you (draft: pass) | Submitting empty shows a text error under each field ("This field is required." / "هذا الحقل مطلوب."), sets `aria-invalid`, links it by `aria-describedby`, and moves focus to the first invalid field. Try it on `/ar/contact/` and `/en/contact/`. |
 | 3.3.2 Labels or Instructions | judge | needs you (draft: pass) | Every field has a visible label (`shots/en-contact-spacing.png`); no placeholder-only fields. |
-| 3.3.3 Error Suggestion | judge | needs you (draft: pass, could be better) | "Enter a valid phone number or email." / "اكتب رقم هاتف أو بريداً إلكترونياً صحيحاً." An example (e.g. "name@site.com or +218 91 …") would help. |
+| 3.3.3 Error Suggestion | judge | needs you (draft: pass, fixed 2026-12-05) | The phone/email error now gives an example: "Enter a valid phone number or email, like 0912345678 or name@example.com." / "…، مثل 0912345678 أو name@example.com.". "This field is required." is enough for empty fields. |
 | 3.3.4 Error Prevention (Legal, Financial, Data) | judge | n/a | No payments or legal forms; only a contact form. |
 | 3.3.7 Redundant Entry | judge | n/a | One single-step form; nothing is asked twice. |
 | 3.3.8 Accessible Authentication (Minimum) | judge | n/a | No login. |
 | 4.1.2 Name, Role, Value | agent | pass | axe: 0 violations on all 11 pages; `keyboard.unreachable` empty. |
-| 4.1.3 Status Messages | judge | needs you (draft: pass) | Success box has `role="status"` and gets focus; send failure has `role="alert"`. Field errors are not live regions but focus moves to them. Send one real message to check (see the note below). |
+| 4.1.3 Status Messages | judge | needs you (draft: pass for the markup) | Success box has `role="status"` and gets focus; send failure has `role="alert"`; field errors are not live but focus moves to them. **But the form cannot send on Cloudflare:** it POSTs Netlify Forms data to `/`, which returns 405, so every visitor gets the failure alert. That needs a new form backend (see notes). |
 
 ## Notes for the fix step
 
 - Fixed 2026-12-05: `tests/a11y.spec.ts` ran axe mid intro animation. `playwright.config.ts` now uses `reducedMotion: "reduce"`, and the test waits until no inline opacity is below 1. All 11 tests pass.
 - The phone full-page screenshots show large blank areas (home "My projects", the cards on `/en/project/`): scroll-reveal content never animates in during a full-page capture. Scroll through them yourself to confirm everything appears.
-- The contact form posts Netlify Forms data (`netlify-honeypot`), but `netlify.toml` is deleted and the site deploys to Cloudflare. Check that a real submission arrives (affects 4.1.3).
+- The contact form posts Netlify Forms data (`netlify-honeypot`) to `/`, but the site deploys to Cloudflare, where that POST returns 405. Every submission shows the failure alert. It needs a backend: a Worker endpoint with an email service, or a hosted form service.
