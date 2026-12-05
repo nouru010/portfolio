@@ -3,10 +3,11 @@
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["global_fetch_strictly_public"],
 	"name": "portfolio",
-	"main": "@astrojs/cloudflare/entrypoints/server",
+	"main": "./src/worker.ts",
 	"assets": {
 		"directory": "./dist",
-		"binding": "ASSETS"
+		"binding": "ASSETS",
+		"run_worker_first": true
 	},
 	"observability": {
 		"enabled": true
