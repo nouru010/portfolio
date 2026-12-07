@@ -1,0 +1,18 @@
+# Netlify build for the portfolio. Cloudflare builds use wrangler.jsonc instead.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The same headers src/worker.ts adds on Cloudflare. Netlify serves HTTPS
+# itself and redirects plain HTTP, so no redirect rule is needed here.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"

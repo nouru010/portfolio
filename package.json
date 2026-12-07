@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/netlify": "^8.2.14",
     "@astrojs/react": "^7.1.9",
     "@calcom/embed-react": "^1.5.3",
     "@tailwindcss/vite": "^4.3.5",
